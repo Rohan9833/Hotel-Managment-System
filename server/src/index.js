@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const app = express();
 connectDB();
@@ -17,7 +18,16 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(morgan('dev'));
-app.get('/api/health', (req,res)=>res.json({ status:'ok', hotel:'Hotel Management System API' }));
+app.get('/api/health', (req,res)=>{
+  const dbStates = { 0:'disconnected', 1:'connected', 2:'connecting', 3:'disconnecting' };
+  res.json({
+    status:'ok',
+    hotel:'Hotel Management System API',
+    db: dbStates[mongoose.connection.readyState] || 'unknown',
+    mongoUriSet: !!process.env.MONGO_URI,
+    jwtSecretSet: !!process.env.JWT_SECRET,
+  });
+});
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/public', require('./routes/publicRoutes'));
 app.use('/api/room-types', require('./routes/roomTypeRoutes'));
