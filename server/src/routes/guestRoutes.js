@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const Guest = require('../models/Guest');
+const { protect } = require('../middleware/auth');
+router.use(protect);
+router.get('/', async (req,res) => { try { let q=Guest.find();  res.json(await q.sort({createdAt:-1})); } catch(e){ res.status(500).json({message:e.message}); } });
+router.get('/:id', async (req,res) => { try { const d=await Guest.findById(req.params.id); if(!d) return res.status(404).json({message:'Not found'}); res.json(d); } catch(e){ res.status(500).json({message:e.message}); } });
+router.post('/', async (req,res) => { try { res.status(201).json(await Guest.create(req.body)); } catch(e){ res.status(400).json({message:e.message}); } });
+router.put('/:id', async (req,res) => { try { const d=await Guest.findByIdAndUpdate(req.params.id, req.body, {new:true, runValidators:true}); if(!d) return res.status(404).json({message:'Not found'}); if(d.save) await d.save(); res.json(d); } catch(e){ res.status(400).json({message:e.message}); } });
+router.delete('/:id', async (req,res) => { try { const d=await Guest.findByIdAndDelete(req.params.id); if(!d) return res.status(404).json({message:'Not found'}); res.json({message:'Deleted'}); } catch(e){ res.status(500).json({message:e.message}); } });
+module.exports = router;

@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const RoomType = require('../models/RoomType');
+const Setting = require('../models/Setting');
+const Enquiry = require('../models/Enquiry');
+router.get('/room-types', async (req,res)=>{ try{ res.json(await RoomType.find({ showOnWebsite:true }).sort({price:1})); }catch(e){ res.status(500).json({message:e.message}); } });
+router.get('/room-types/:id', async (req,res)=>{ try{ const q = req.params.id.match(/^[0-9a-fA-F]{24}$/) ? { _id:req.params.id } : { slug:req.params.id }; const d=await RoomType.findOne(q); if(!d) return res.status(404).json({message:'Room not found'}); res.json(d); }catch(e){ res.status(500).json({message:e.message}); } });
+router.get('/settings', async (req,res)=>{ try{ res.json(await Setting.findOne() || {}); }catch(e){ res.status(500).json({message:e.message}); } });
+router.get('/gallery', async (req,res)=>{ try{ const s=await Setting.findOne(); const types=await RoomType.find({showOnWebsite:true}); const images=[...(s?.gallery||[]), ...types.flatMap(t=>t.images||[])]; res.json([...new Set(images)]); }catch(e){ res.status(500).json({message:e.message}); } });
+router.post('/enquiries', async (req,res)=>{ try{ res.status(201).json(await Enquiry.create(req.body)); }catch(e){ res.status(400).json({message:e.message}); } });
+module.exports = router;

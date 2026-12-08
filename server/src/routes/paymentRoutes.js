@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const Payment = require('../models/Payment');
+const { protect } = require('../middleware/auth');
+router.use(protect);
+router.get('/', async (req,res) => { try { let q=Payment.find();  res.json(await q.sort({createdAt:-1})); } catch(e){ res.status(500).json({message:e.message}); } });
+router.get('/:id', async (req,res) => { try { const d=await Payment.findById(req.params.id).populate('booking'); if(!d) return res.status(404).json({message:'Not found'}); res.json(d); } catch(e){ res.status(500).json({message:e.message}); } });
+router.post('/', async (req,res) => { try { res.status(201).json(await Payment.create(req.body)); } catch(e){ res.status(400).json({message:e.message}); } });
+router.put('/:id', async (req,res) => { try { const d=await Payment.findByIdAndUpdate(req.params.id, req.body, {new:true, runValidators:true}); if(!d) return res.status(404).json({message:'Not found'}); if(d.save) await d.save(); res.json(d); } catch(e){ res.status(400).json({message:e.message}); } });
+router.delete('/:id', async (req,res) => { try { const d=await Payment.findByIdAndDelete(req.params.id); if(!d) return res.status(404).json({message:'Not found'}); res.json({message:'Deleted'}); } catch(e){ res.status(500).json({message:e.message}); } });
+module.exports = router;
