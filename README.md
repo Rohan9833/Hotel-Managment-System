@@ -47,7 +47,13 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 `server/.env`: `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRE`, `CLIENT_URL`, and the seed admin (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
-`client/.env`: `VITE_API_URL` (e.g. `http://localhost:5000/api`).
+`client/.env`: `VITE_API_URL` (e.g. `https://palhotel3backend.vercel.app/api`).
+
+### Production (deployed)
+- Website: https://palhotel3.vercel.app
+- API: https://palhotel3backend.vercel.app/api
+
+These production URLs are the built-in defaults: if `VITE_API_URL` (client) or `CLIENT_URL` (server) is not set in the environment, the client calls the deployed backend and the server allows the deployed frontend. Setting the env variables overrides the defaults.
 
 ### 2. Install
 ```bash
