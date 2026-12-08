@@ -31,5 +31,9 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use((req,res)=>res.status(404).json({ message:'Route not found' }));
 app.use((err,req,res,next)=>{ console.error(err); res.status(500).json({ message: err.message || 'Server error' }); });
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, ()=>console.log(`Server running on port ${PORT}`));
+// Only listen when run directly (local / normal server). On Vercel the exported
+// app is used as a serverless function, so app.listen must not run there.
+if (require.main === module) {
+  app.listen(PORT, ()=>console.log(`Server running on port ${PORT}`));
+}
 module.exports = app;
