@@ -5,7 +5,7 @@ const morgan = require('morgan');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const app = express();
-connectDB();
+connectDB().catch(() => {});
 const allowedOrigins = process.env.CLIENT_URL
   ? [process.env.CLIENT_URL]
   : ['https://palhotel3.vercel.app', 'http://localhost:5173'];
@@ -27,6 +27,18 @@ app.get('/api/health', (req,res)=>{
     mongoUriSet: !!process.env.MONGO_URI,
     jwtSecretSet: !!process.env.JWT_SECRET,
   });
+});
+// Wait for a live DB connection before any DB-backed route runs, retrying
+// on each request — a cold serverless instance whose first connect attempt
+// failed no longer serves 10s buffering timeouts for its whole lifetime.
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({ message: 'Database is reconnecting, please try again in a moment' });
+  }
 });
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/public', require('./routes/publicRoutes'));
