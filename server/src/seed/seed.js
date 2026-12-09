@@ -17,8 +17,10 @@ const img = {
   spa: U('photo-1544161515-4ab6ce6db874'), restaurant: U('photo-1414235077428-338989a2e8c0'),
   room2: U('photo-1591088398332-8a7791972843'), room3: U('photo-1618773928121-c32242e63f39')
 };
-(async () => {
-  await connectDB();
+// Populates the database with the dummy hotel data. Assumes mongoose is
+// already connected (the CLI block below connects when run directly).
+// WARNING: wipes the seeded collections first — never run on real data.
+const runSeed = async () => {
   await Promise.all([User.deleteMany(), RoomType.deleteMany(), Room.deleteMany(), Guest.deleteMany(), Booking.deleteMany(), Payment.deleteMany(), Enquiry.deleteMany(), Setting.deleteMany()]);
   const admin = await User.create({ name: process.env.ADMIN_NAME || 'Hotel Admin', email: process.env.ADMIN_EMAIL || 'admin@royalorchid.com', password: process.env.ADMIN_PASSWORD || 'admin123', role: 'admin' });
   const types = await RoomType.create([
@@ -51,6 +53,15 @@ const img = {
   ]);
   await Enquiry.create([{ name:'Karan Singh', mobile:'9810098100', email:'karan@example.com', checkIn:plus(7), checkOut:plus(9), roomType:'Premium Suite', guests:2, message:'Need early check-in please.', status:'New' }]);
   await Setting.create({ hotelName:'The Royal Orchid Palace', tagline:'Timeless luxury, royal hospitality', about:'A luxury palace hotel blending royal heritage with modern comfort — grand lobby, fine dining, spa and an infinity pool.', heroImage:img.lobby, address:'12 Palace Road, MG Road, Bengaluru, Karnataka 560001', phone:'+91 98765 43210', email:'stay@royalorchidpalace.com', mapUrl:'https://www.google.com/maps?q=MG+Road+Bengaluru', gallery:[img.lobby, img.pool, img.spa, img.restaurant, img.deluxe, img.suite, img.royal, img.family], socials:{ instagram:'https://instagram.com', facebook:'https://facebook.com', twitter:'https://x.com' } });
-  console.log('Seed complete. Admin:', admin.email);
-  await mongoose.disconnect(); process.exit(0);
-})().catch(e=>{ console.error(e); process.exit(1); });
+  return { admin: admin.email, roomTypes: types.length, rooms: rooms.length, guests: guests.length, bookings: bookings.length };
+};
+module.exports = runSeed;
+// CLI use: `npm run seed` from server/ — connects, seeds, disconnects.
+if (require.main === module) {
+  (async () => {
+    await connectDB();
+    const result = await runSeed();
+    console.log('Seed complete. Admin:', result.admin);
+    await mongoose.disconnect(); process.exit(0);
+  })().catch(e=>{ console.error(e); process.exit(1); });
+}

@@ -38,6 +38,22 @@ app.use('/api/payments', require('./routes/paymentRoutes'));
 app.use('/api/enquiries', require('./routes/enquiryRoutes'));
 app.use('/api/settings', require('./routes/settingRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+// One-time seed endpoint: fills an empty hosted database from inside the
+// deployed server itself. Inactive unless SEED_KEY is set in the env, and
+// the caller must send that exact key in the x-seed-key header.
+app.post('/api/seed-once', async (req,res)=>{
+  if (!process.env.SEED_KEY) return res.status(404).json({ message:'Route not found' });
+  if (req.get('x-seed-key') !== process.env.SEED_KEY) return res.status(401).json({ message:'Invalid seed key' });
+  try {
+    if (mongoose.connection.readyState !== 1) await connectDB();
+    const runSeed = require('./seed/seed');
+    const result = await runSeed();
+    res.json({ message:'Seed complete', ...result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message || 'Seed failed' });
+  }
+});
 app.use((req,res)=>res.status(404).json({ message:'Route not found' }));
 app.use((err,req,res,next)=>{ console.error(err); res.status(500).json({ message: err.message || 'Server error' }); });
 const PORT = process.env.PORT || 5000;
