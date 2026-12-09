@@ -16,7 +16,7 @@ export default function Home(){
     <section className="section container"><p className="eyebrow center">About Us</p><h2 className="center">A Palace in the Heart of the City</h2><p className="lead center">{s.about}</p>
       <div className="amenities-grid">{[['Infinity Pool',IMAGES.pool],['Spa & Wellness',IMAGES.spa],['Fine Dining',IMAGES.restaurant],['Grand Lobby',IMAGES.lobby]].map(([t,img])=><div className="amenity" key={t}><img src={img} alt={t}/><h3>{t}</h3></div>)}</div></section>
     <section className="section alt"><div className="container"><p className="eyebrow center">Stay With Us</p><h2 className="center">Rooms & Suites</h2>
-      <div className="grid">{rooms.filter(r=>r.featured).slice(0,3).map(r=><RoomCard key={r._id} room={r}/>)}</div>
+      <div className="grid rooms-strip">{rooms.filter(r=>r.featured).slice(0,3).map(r=><RoomCard key={r._id} room={r}/>)}</div>
       <div className="center mt"><Link className="btn btn-dark" to="/rooms">View All Rooms</Link></div></div></section>
     <section className="cta"><div className="container center"><h2>Experience Royal Hospitality</h2><p>Call us on {s.phone} or send a booking enquiry — our team replies within a few hours.</p><Link className="btn btn-gold" to="/contact">Send Enquiry</Link></div></section>
   </>);
